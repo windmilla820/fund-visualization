@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公募基金可视化平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <h1 class="logo">公募基金可视化平台</h1>
+            <span class="data-badge" id="dataBadge"></span>
+            <div class="theme-toggle" id="themeToggle" title="切换主题">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"/>
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 搜索区域 -->
+        <section class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="输入基金代码或名称搜索，如 000001 或 华夏" autocomplete="off">
+                <button id="searchBtn" class="btn-primary">搜索</button>
+            </div>
+            <div class="search-results" id="searchResults"></div>
+        </section>
+
+        <!-- 基金概览卡片 -->
+        <section class="fund-overview" id="fundOverview" style="display:none;">
+            <div class="overview-card">
+                <div class="fund-title">
+                    <h2 id="fundName">--</h2>
+                    <span class="fund-code" id="fundCodeLabel">--</span>
+                    <span class="fund-type" id="fundTypeLabel">--</span>
+                </div>
+                <div class="fund-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">最新净值</span>
+                        <span class="stat-value" id="latestNav">--</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">日涨跌</span>
+                        <span class="stat-value" id="dailyChange">--</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">累计净值</span>
+                        <span class="stat-value" id="accumNav">--</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">净资产</span>
+                        <span class="stat-value" id="assetSize">--</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 图表标签页 -->
+        <section class="chart-section" id="chartSection" style="display:none;">
+            <div class="tabs">
+                <button class="tab active" data-tab="nav">净值走势</button>
+                <button class="tab" data-tab="performance">收益对比</button>
+                <button class="tab" data-tab="kline">K线图</button>
+                <button class="tab" data-tab="index">基金指数</button>
+                <button class="tab" data-tab="asset">资产配置</button>
+                <button class="tab" data-tab="holding">重仓股票</button>
+            </div>
+
+            <!-- 净值走势 -->
+            <div class="tab-panel active" id="panel-nav">
+                <div class="chart-toolbar">
+                    <div class="date-range">
+                        <label>起始: <input type="date" id="navStartDate"></label>
+                        <label>截止: <input type="date" id="navEndDate"></label>
+                        <button class="btn-sm" id="navRefresh">刷新</button>
+                    </div>
+                    <div class="quick-range">
+                        <button class="btn-sm range-btn" data-days="30">近1月</button>
+                        <button class="btn-sm range-btn" data-days="90">近3月</button>
+                        <button class="btn-sm range-btn" data-days="180">近半年</button>
+                        <button class="btn-sm range-btn active" data-days="365">近1年</button>
+                    </div>
+                </div>
+                <div class="chart-container" id="chartNav"></div>
+            </div>
+
+            <!-- 收益对比 -->
+            <div class="tab-panel" id="panel-performance">
+                <div class="chart-container" id="chartPerformance"></div>
+            </div>
+
+            <!-- K线图 -->
+            <div class="tab-panel" id="panel-kline">
+                <div class="chart-toolbar">
+                    <div class="quick-range">
+                        <button class="btn-sm range-btn" data-days="30">近1月</button>
+                        <button class="btn-sm range-btn" data-days="90">近3月</button>
+                        <button class="btn-sm range-btn active" data-days="180">近半年</button>
+                        <button class="btn-sm range-btn" data-days="365">近1年</button>
+                    </div>
+                </div>
+                <div class="chart-container chart-tall" id="chartKline"></div>
+            </div>
+
+            <!-- 基金指数 -->
+            <div class="tab-panel" id="panel-index">
+                <div class="chart-toolbar">
+                    <div class="index-search">
+                        <input type="text" id="indexSearchInput" placeholder="搜索基金指数，如 基金 或 债券">
+                        <button class="btn-sm" id="indexSearchBtn">搜索指数</button>
+                    </div>
+                    <select id="indexPeriod" class="select-sm">
+                        <option value="week">周行情</option>
+                        <option value="month">月行情</option>
+                        <option value="qtr">季行情</option>
+                        <option value="year">年行情</option>
+                    </select>
+                </div>
+                <div class="index-list" id="indexList"></div>
+                <div class="chart-container" id="chartIndex"></div>
+            </div>
+
+            <!-- 资产配置 -->
+            <div class="tab-panel" id="panel-asset">
+                <div class="chart-row">
+                    <div class="chart-container chart-half" id="chartAssetPie"></div>
+                    <div class="chart-container chart-half" id="chartAssetBar"></div>
+                </div>
+            </div>
+
+            <!-- 重仓股票 -->
+            <div class="tab-panel" id="panel-holding">
+                <div class="chart-container" id="chartHolding"></div>
+            </div>
+        </section>
+
+        <!-- 空状态引导 -->
+        <section class="empty-state" id="emptyState">
+            <div class="empty-icon">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 3v18h18"/>
+                    <path d="M7 16l4-8 4 4 5-9"/>
+                </svg>
+            </div>
+            <h2>搜索基金开始探索</h2>
+            <p>输入基金代码（如 000001）或名称关键词进行搜索</p>
+            <div class="quick-funds">
+                <span>热门基金：</span>
+                <button class="chip" data-code="000001">000001 华夏成长</button>
+                <button class="chip" data-code="110011">110011 易方达中小盘</button>
+                <button class="chip" data-code="510300">510300 沪深300ETF</button>
+                <button class="chip" data-code="161725">161725 白酒指数</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- 加载遮罩 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>数据加载中...</p>
+    </div>
+
+    <footer>
+        <p>数据来源：财新数据 (CXDA) &nbsp;|&nbsp; 仅供学习研究使用</p>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
